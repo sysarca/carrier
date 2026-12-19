@@ -36,7 +36,8 @@ const FEATURES = [
     { key: 'scriptsEdit', label: 'Write scripts', description: 'Write, save, change and delete scripts, and run unsaved ones.' },
     { key: 'files', label: 'Browse files', description: 'Browse, view and download files on saved servers (with their own SSH login).' },
     { key: 'filesWrite', label: 'Upload, copy, move and delete files', description: 'Upload files to saved servers, and copy, move and delete files and folders on and between them. Needs Browse files too.' },
-    { key: 'mount', label: 'Mount NAS', description: 'Use the Mount NAS tool.' },
+    // Hidden until the Mount NAS tool is ready: not offered on the Groups page.
+    { key: 'mount', label: 'Mount NAS', description: 'Use the Mount NAS tool.', hidden: true },
     { key: 'updates', label: 'Install updates', description: 'Install new versions of Carrier.' },
 ];
 const FEATURE_KEYS = FEATURES.map(f => f.key);
@@ -106,6 +107,8 @@ function describeUser(user) {
         groups: (user.groups || []).map(id => groups.find(g => g.id === id)?.name).filter(Boolean),
         permissions: permissionsFor(user),
         allServers: !serverScope(user),
+        // false until the first-sign-in tour is finished or skipped (auth.js).
+        onboarded: !!user.onboardedAt,
     };
 }
 
@@ -448,7 +451,7 @@ function savedServers() {
 }
 
 router.get('/groups', (req, res) => {
-    res.json({ features: FEATURES, groups: publicGroups(), servers: savedServers() });
+    res.json({ features: FEATURES.filter(f => !f.hidden), groups: publicGroups(), servers: savedServers() });
 });
 
 router.post('/groups', (req, res) => {

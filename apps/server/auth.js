@@ -211,7 +211,7 @@ function verifyToken(token) {
     const user = loadUsers().find(u => u.username === claims.sub);
     if (!user) return null;
     if (user.sessionsValidAfter && !(claims.iat >= user.sessionsValidAfter)) return null;
-    return { username: user.username, groups: Array.isArray(user.groups) ? user.groups : [] };
+    return { username: user.username, groups: Array.isArray(user.groups) ? user.groups : [], onboardedAt: user.onboardedAt };
 }
 
 // Ends every session of an account: tokens issued before now stop working
@@ -222,6 +222,17 @@ function revokeSessions(username) {
     const user = users.find(u => u.username === username);
     if (!user) return false;
     user.sessionsValidAfter = Date.now();
+    saveUsers(users);
+    return true;
+}
+
+// Marks the account as having seen (or skipped) the first-sign-in tour, so it
+// isn't shown again on any device. -> false if there's no such account.
+function markOnboarded(username) {
+    const users = loadUsers();
+    const user = users.find(u => u.username === username);
+    if (!user) return false;
+    if (!user.onboardedAt) user.onboardedAt = new Date().toISOString();
     saveUsers(users);
     return true;
 }
@@ -373,6 +384,12 @@ router.post('/login', async (req, res) => {
 // Who's signed in, their groups and the features they can use.
 router.get('/me', requireAuth, (req, res) => {
     res.json(require('./access').describeUser(req.user));
+});
+
+// The first-sign-in tour was finished or skipped.
+router.post('/onboarded', requireAuth, (req, res) => {
+    if (!markOnboarded(req.user.username)) return res.status(404).json({ error: 'No such account.' });
+    res.json({ ok: true });
 });
 
 // Signs the account out everywhere: every token issued so far stops working,
