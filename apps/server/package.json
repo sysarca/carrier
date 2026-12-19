@@ -1,6 +1,6 @@
 {
   "name": "carrier-backend",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Local backend for running terminal commands",
   "main": "index.js",
   "scripts": {
