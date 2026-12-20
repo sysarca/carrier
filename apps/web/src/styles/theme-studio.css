@@ -585,9 +585,18 @@
         --sidebar-width: 11.5rem;
     }
 
+    /* The brand and the account stay put; only the page links scroll, and
+       only if everything still doesn't fit (e.g. with an update notice). */
     :root[data-theme^='studio'] .navbar-inner {
-        gap: 0.7rem;
-        padding: 0.6rem 0.55rem 0.55rem;
+        gap: 0.45rem;
+        padding: 0.55rem 0.55rem 0.5rem;
+        overflow: hidden;
+    }
+
+    :root[data-theme^='studio'] .navbar-links {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
     }
 
     :root[data-theme^='studio'] .navbar-brand {
@@ -609,7 +618,7 @@
 
     :root[data-theme^='studio'] .nav-link {
         gap: 0.6rem;
-        padding: 0.4rem 0.55rem;
+        padding: 0.34rem 0.55rem;
         font-size: 0.85rem;
     }
 

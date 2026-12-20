@@ -3694,7 +3694,7 @@ button.active-tab {
 /* ---------- Sign-in on a 1U rack screen (1424×280) ----------
    Same query as RACK_QUERY in App.jsx: the form becomes one row. */
 
-@media (max-height: 320px) and (min-width: 1200px) {
+@media (max-height: 280px) and (min-width: 1200px) {
     .auth-page {
         padding: 0.75rem;
         overflow-y: auto;

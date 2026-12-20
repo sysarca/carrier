@@ -26,7 +26,7 @@ const RackView = lazy(() => import("./pages/rack-view.jsx"))
 
 // A 1U rack-mount screen (built for 1424×280): very wide and very short.
 // Phones in landscape are never this short and wide at once.
-const RACK_QUERY = '(max-height: 320px) and (min-width: 1200px)'
+const RACK_QUERY = '(max-height: 280px) and (min-width: 1200px)'
 
 // The rack view shows at /rack on any screen, and anywhere on a 1U screen.
 function useRackMode() {

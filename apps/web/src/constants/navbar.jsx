@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {toggleFullscreen} from "../scripts/fullscreen.js";
 import {NavLink} from "react-router";
 import '../styles/navbar-styles.css'
 import Logo from "./logo.jsx";
@@ -105,21 +106,6 @@ function Navbar({user, onSignOut, onRefresh, refreshing}) {
     function refresh() {
         onRefresh()
         window.dispatchEvent(new Event(REFRESH_EVENT)) // also re-checks for updates
-    }
-
-    async function toggleFullscreen() {
-        const el = document.documentElement
-        try {
-            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-                if (el.requestFullscreen) await el.requestFullscreen()
-                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen()
-            } else {
-                if (document.exitFullscreen) await document.exitFullscreen()
-                else if (document.webkitExitFullscreen) document.webkitExitFullscreen()
-            }
-        } catch (err) {
-            console.error('Fullscreen failed:', err)
-        }
     }
 
     return (

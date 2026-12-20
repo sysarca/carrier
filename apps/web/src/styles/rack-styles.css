@@ -77,6 +77,15 @@
     min-width: 0;
 }
 
+/* The | between the account (Sign Out) and the screen tools. */
+.rack-bar-divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 1.1rem;
+    margin: 0 0.15rem;
+    background: var(--border-strong);
+}
+
 .rack-user {
     display: inline-flex;
     align-items: center;

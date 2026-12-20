@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import '../styles/rack-styles.css'
 import {signOut} from "../scripts/api.js";
+import {toggleFullscreen} from "../scripts/fullscreen.js";
 import {can} from "../scripts/access.js";
 import {load} from "../scripts/database-scripts.js";
 import {listScripts} from "../scripts/saved-scripts.js";
@@ -20,6 +21,12 @@ import Logo from "../constants/logo.jsx";
 // top (who is signed in, Edit tiles), then a card on the left with the time
 // above the host's stats, and up to four tiles the user picks.
 // There are no other pages here; the full app is on any other screen size.
+
+// The version tag beside the brand, as in the navbar.
+const VERSION = import.meta.env.VITE_CARRIER_VERSION
+const BUILT = new Date(import.meta.env.VITE_CARRIER_BUILT).toLocaleString(undefined, {
+    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+})
 
 const STATS_EVERY_MS = 30_000
 const PING_EVERY_MS = 60_000
@@ -125,6 +132,14 @@ export default function RackView({user}) {
     const [tileIds, setTileIds] = useState(() => loadRackTiles(user))
     const [editing, setEditing] = useState(false)
 
+    // Refresh reloads everything on screen: bumping the key re-runs the effects.
+    const [refreshKey, setRefreshKey] = useState(0)
+    const [refreshing, setRefreshing] = useState(false)
+    function refresh() {
+        setRefreshing(true)
+        setRefreshKey(key => key + 1)
+    }
+
     const options = rackOptions(user, components)
     const available = new Set([...options.shortcuts, ...options.servers])
     const tiles = tileIds.filter(id => available.has(id))
@@ -152,15 +167,16 @@ export default function RackView({user}) {
         refresh()
         const timer = setInterval(refresh, STATS_EVERY_MS)
         return () => clearInterval(timer)
-    }, [canSeeStats]);
+    }, [canSeeStats, refreshKey]);
 
     useEffect(() => {
-        fetchHostInfo().then(({ip}) => setHostIp(ip)).catch(err => console.error('fetchHostInfo error', err))
-        load('components', []).then(list => setComponents(list || [])).catch(console.error)
-        if (can(user, 'scripts', 'scriptsEdit')) {
-            listScripts().then(list => setScriptCount(list.length)).catch(console.error)
-        }
-    }, [user]);
+        Promise.allSettled([
+            fetchHostInfo().then(({ip}) => setHostIp(ip)).catch(err => console.error('fetchHostInfo error', err)),
+            load('components', []).then(list => setComponents(list || [])).catch(console.error),
+            can(user, 'scripts', 'scriptsEdit') &&
+                listScripts().then(list => setScriptCount(list.length)).catch(console.error),
+        ]).then(() => setRefreshing(false))
+    }, [user, refreshKey]);
 
     // Ping the servers on screen now and every minute.
     const pingIps = tiles.filter(isServerTile).map(id => componentOf(id)?.ipAddress).filter(Boolean)
@@ -173,7 +189,7 @@ export default function RackView({user}) {
         pingAll()
         const timer = setInterval(pingAll, PING_EVERY_MS)
         return () => clearInterval(timer)
-    }, [pingKey]);
+    }, [pingKey, refreshKey]);
 
     async function runDiscover() {
         if (scanning) return
@@ -241,6 +257,7 @@ export default function RackView({user}) {
                 <div className={'rack-brand'}>
                     <Logo size={20}/>
                     <span className={'rack-brand-name'}>CARRIER</span>
+                    {VERSION && <span className={'navbar-version'} title={`Carrier v${VERSION}, built ${BUILT}`}>v{VERSION}</span>}
                     <span className={'rack-brand-page'}>{editing ? 'Edit tiles' : 'Home'}</span>
                 </div>
                 <div className={'rack-bar-tools'}>
@@ -252,7 +269,12 @@ export default function RackView({user}) {
                         <span className={'rack-user-dot'} aria-hidden={'true'}/>
                         {user.username}
                     </span>
-                    <button type={'button'} className={'button-small btn-ghost'} onClick={signOut}>Sign out</button>
+                    <button type={'button'} className={'button-small btn-ghost'} onClick={signOut}>Sign Out</button>
+                    <span className={'rack-bar-divider'} aria-hidden={'true'}/>
+                    <button type={'button'} className={'button-small btn-ghost'} onClick={toggleFullscreen}>Fullscreen</button>
+                    <button type={'button'} className={'button-small btn-ghost'} onClick={refresh} disabled={refreshing}>
+                        {refreshing ? 'Refreshing…' : 'Refresh'}
+                    </button>
                 </div>
             </header>
 
