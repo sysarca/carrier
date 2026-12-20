@@ -1,14 +1,16 @@
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import process from 'node:process'
 import config from './config.json' with { type: 'json' }
 import pkg from './package.json' with { type: 'json' }
 
 // Where /api is forwarded during `npm run dev` / `vite preview`.
-// Defaults to the backend on your server (config.json); override with
-// CARRIER_BACKEND=http://localhost:4456 to use a locally running backend.
-const backendTarget = process.env.CARRIER_BACKEND || `http://${config.hostIp}:${config.backendPort}`
+// Defaults to a backend running on this machine (config.json); point it
+// elsewhere with CARRIER_BACKEND=http://<host>:<port>, on the command line
+// or in a gitignored .env.local.
+const env = { ...loadEnv('', process.cwd(), 'CARRIER_'), ...process.env }
+const backendTarget = env.CARRIER_BACKEND || `http://${config.hostIp}:${config.backendPort}`
 
 const apiProxy = {
   '/api': {

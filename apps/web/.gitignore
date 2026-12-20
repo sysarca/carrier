@@ -23,6 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Docker push scripts (private, push to Docker Hub)
+# Local-only build scripts
 build.cjs.js
 build-prod.cjs.js

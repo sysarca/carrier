@@ -83,11 +83,13 @@ npm run lint
 npm run build      # outputs to dist/
 ```
 
-By default, the dev server forwards `/api` to the backend at `hostIp:backendPort` from `config.json`. To use a backend running on your own machine instead:
+By default, the dev server forwards `/api` to a backend running on your own machine, at `hostIp:backendPort` from `config.json` (`localhost:4456`). To use a different backend:
 
 ```sh
-CARRIER_BACKEND=http://localhost:4456 npm run dev
+CARRIER_BACKEND=http://<host>:<port> npm run dev
 ```
+
+To keep a personal setting, put `CARRIER_BACKEND=...` in `.env.local` instead (gitignored).
 
 The version shown in the navbar comes from `package.json`.
 

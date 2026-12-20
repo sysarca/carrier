@@ -1,4 +1,4 @@
 {
   "backendPort": 4456,
-  "hostIp": "192.168.8.108"
+  "hostIp": "localhost"
 }

@@ -6,9 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test --test-concurrency=1 \"test/**/*.test.js\"",
-    "dev": "nodemon index.js",
-    "npe:build:windows": "node build.cjs",
-    "prod:build:windows": "node build-prod.cjs.js"
+    "dev": "nodemon index.js"
   },
   "dependencies": {
     "@lydell/node-pty": "^1.2.0-beta.18",

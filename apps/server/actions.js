@@ -108,7 +108,7 @@ const SERVER_STATUS = `
 // Devices that block ping still show up if they answered ARP, so the
 // neighbour table is merged in too. Output lines (parsed by the frontend's
 // processors/discoverProcessor.js):
-//   DISCOVER_IFACE=eth0  DISCOVER_SELF=192.168.8.108  DISCOVER_SUBNET=192.168.8.0/24
+//   DISCOVER_IFACE=eth0  DISCOVER_SELF=192.168.1.10  DISCOVER_SUBNET=192.168.1.0/24
 //   DEVICE=<ip>|<mac>|<hostname>|<vendor>   (all but ip may be empty;
 //   vendor only comes from nmap)
 const DISCOVER = `
