@@ -14,19 +14,39 @@ import Help from "./pages/help.jsx";
 import OnboardingTour from "./constants/onboarding-tour.jsx";
 import Navbar from "./constants/navbar.jsx";
 import HostRail from "./constants/host-rail.jsx";
-import {executeOnTerminal} from "./scripts/server-scripts.js";
+import {fetchHostInfo, fetchServerStatus} from "./scripts/host-scripts.js";
 import Login from "./pages/login.jsx";
 import {getCurrentUser, markOnboarded, signOut, SIGNED_OUT_EVENT} from "./scripts/api.js";
 import {load} from "./scripts/database-scripts.js";
 import {can, canSeeServers} from "./scripts/access.js";
 // xterm.js is only downloaded once an SSH session is opened.
 const SshSession = lazy(() => import("./constants/ssh-session.jsx"))
+// The 1U rack screen is only downloaded on one.
+const RackView = lazy(() => import("./pages/rack-view.jsx"))
+
+// A 1U rack-mount screen (built for 1424×280): very wide and very short.
+// Phones in landscape are never this short and wide at once.
+const RACK_QUERY = '(max-height: 320px) and (min-width: 1200px)'
+
+// The rack view shows at /rack on any screen, and anywhere on a 1U screen.
+function useRackMode() {
+  const {pathname} = useLocation()
+  const [rackScreen, setRackScreen] = useState(() => window.matchMedia(RACK_QUERY).matches)
+  useEffect(() => {
+    const query = window.matchMedia(RACK_QUERY)
+    const onChange = (e) => setRackScreen(e.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, []);
+  return rackScreen || pathname === '/rack' || pathname.startsWith('/rack/')
+}
 
 function App() {
 
   // undefined = still checking the saved session, null = signed out.
   // Otherwise { username, isAdmin, groups, permissions } from /auth/me.
   const [user, setUser] = useState(undefined)
+  const rackMode = useRackMode()
 
   // Re-reads the account (e.g. after an admin changes groups).
   const refreshUser = () => getCurrentUser().then(setUser).catch(() => setUser(null))
@@ -51,46 +71,9 @@ function App() {
 
   if (user === undefined) return null
   if (user === null) return <Login onSignedIn={signedIn}/>
+  if (rackMode) return <Suspense fallback={null}><RackView user={user}/></Suspense>
 
   return <Dashboard user={user} refreshUser={refreshUser}/>
-}
-
-// Reads the whole streamed /run response as text.
-async function readOutput(response) {
-  if (!response.ok) throw new Error(`HTTP ${response.status}`)
-  return response.text()
-}
-
-async function fetchServerStatus() {
-  const output = await readOutput(await executeOnTerminal('serverStatus'))
-
-  const lines = output.split('\n')
-  const get = (key) => {
-    const line = lines.find(l => l.startsWith(`${key}=`))
-    return line ? line.split('=')[1]?.trim() : null
-  }
-
-  return {
-    online: true,
-    cpu: get('STATUS_CPU'),
-    memUsed: get('STATUS_MEM_USED'),
-    memTotal: get('STATUS_MEM_TOTAL'),
-    diskPct: get('STATUS_DISK_PCT'),
-    containersRunning: get('STATUS_CONTAINERS_RUNNING'),
-    containersTotal: get('STATUS_CONTAINERS_TOTAL'),
-  }
-}
-
-// `whoami` then `hostname -I`: the user the backend runs commands as, and
-// the host's addresses (the first is the LAN one).
-async function fetchHostInfo() {
-  const output = await readOutput(await executeOnTerminal('fetchHostIp'))
-  const lines = output.split('\n')
-  return {
-    output,
-    user: (lines[0] || '').trim(),
-    ip: (lines[1] || '').trim().split(/\s+/)[0] || '',
-  }
 }
 
 // Shown in place of a page the user's groups don't include.

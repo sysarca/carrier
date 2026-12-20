@@ -1,0 +1,418 @@
+/* ---------- 1U rack screen (rack-view.jsx) ----------
+   Built for 1424×280. A slim branded bar across the top, so everything
+   under it starts at the same line; then one card with the time above the
+   host's stats on the left, and the tiles. Nothing scrolls except the tile picker. */
+
+.rack-view {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 24rem minmax(0, 1fr);
+    grid-template-rows: 2.1rem minmax(0, 1fr);
+    gap: 0.6rem 0.9rem;
+    padding: 0.6rem 0.9rem 0.9rem;
+    overflow: hidden;
+    color: var(--text);
+}
+
+.rack-view > section {
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Branded bar */
+
+.rack-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.rack-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+/* The logo on its dark tile, as in the navbar. */
+.rack-brand svg {
+    box-sizing: content-box;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    padding: 5px;
+    border-radius: 6px;
+    background: #17171b;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 14px -6px rgba(92, 190, 255, 0.55);
+    color: #5cbeff;
+}
+
+.rack-brand .logo-module {
+    fill: #f4f4f5;
+}
+
+.rack-brand-name {
+    color: var(--text-h);
+    font-size: 0.85rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+}
+
+.rack-brand-page {
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--border-strong);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.rack-bar-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.rack-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 14rem;
+    overflow: hidden;
+    padding-left: 0.5rem;
+    color: var(--text-h);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rack-user-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+}
+
+/* Tiles */
+
+.rack-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.rack-tiles {
+    flex: 1;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(var(--rack-cols, 4), minmax(0, 1fr));
+    gap: 0.6rem;
+    min-height: 0;
+}
+
+.rack-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: stretch;
+    min-width: 0;
+    padding: 0.9rem 1rem;
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background:
+        radial-gradient(circle at 100% 0, rgba(var(--accent-rgb), 0.09), transparent 65%),
+        var(--surface);
+    box-shadow: var(--card-shadow);
+    color: var(--text);
+    text-align: left;
+    font: inherit;
+}
+
+button.rack-tile {
+    cursor: pointer;
+}
+
+button.rack-tile:hover:not(:disabled) {
+    border-color: var(--accent-border);
+}
+
+.rack-tile.is-busy .rack-tile-readout {
+    animation: rack-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes rack-pulse {
+    50% { opacity: 0.4; }
+}
+
+.rack-tile-watermark {
+    position: absolute;
+    right: -1.2rem;
+    bottom: -1.2rem;
+    z-index: -1;
+    width: 8rem;
+    height: 8rem;
+    color: var(--accent);
+    opacity: 0.07;
+    stroke-width: 1.5;
+    pointer-events: none;
+}
+
+.rack-tile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.rack-tile-icon {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    color: var(--accent);
+}
+
+.rack-tile-readout {
+    color: var(--text-h);
+    font-family: var(--sans);
+    font-size: 2.6rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.rack-tile.is-up .rack-tile-readout { color: var(--success); }
+.rack-tile.is-down .rack-tile-readout { color: var(--danger); }
+.rack-tile.is-down { border-color: rgba(var(--danger-rgb), 0.35); }
+
+.rack-tile-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.rack-tile-label {
+    overflow: hidden;
+    color: var(--text-h);
+    font-size: 1.15rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rack-tile-hint {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rack-tile-empty {
+    justify-content: center;
+    align-items: center;
+    border-style: dashed;
+    background: transparent;
+}
+
+/* Tile picker (replaces the tiles while editing) */
+
+.rack-picker {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 0;
+}
+
+.rack-picker-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.rack-picker-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    grid-auto-rows: 2.9rem;
+    gap: 0.4rem;
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 0.2rem;
+}
+
+.rack-option {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 0 0.7rem;
+    text-align: left;
+}
+
+.rack-option.is-chosen {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+
+.rack-option:disabled {
+    opacity: 0.4;
+}
+
+.rack-option-icon {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
+}
+
+.rack-option-name {
+    flex: 1;
+    overflow: hidden;
+    color: var(--text-h);
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rack-option-order {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* Time and stats card: time in the top half, stats in the bottom half */
+
+.rack-side {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 0.5rem;
+    padding: 0.8rem 1rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background:
+        radial-gradient(circle at 0 0, rgba(var(--accent-rgb), 0.1), transparent 60%),
+        var(--surface);
+    box-shadow: var(--card-shadow);
+}
+
+.rack-side-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.rack-clock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.rack-time {
+    color: var(--text-h);
+    font-family: var(--sans);
+    font-size: 2.9rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.rack-seconds {
+    margin-left: 0.3rem;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.rack-date {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.rack-host {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.rack-ip {
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.rack-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.rack-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem 1.1rem;
+}
+
+/* The stats reuse the left rail's Stat; undo the large-screen KPI-card look
+   theme-studio.css gives .rail-stat at this width. */
+:root .rack-view .rack-stats .rail-stat {
+    gap: 0.3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+:root .rack-view .rack-stats .rail-stat-line {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+:root .rack-view .rack-stats .rail-stat-value {
+    font-size: 1.1rem;
+    line-height: 1.2;
+}
+
+:root .rack-view .rack-stats .rail-stat-value .stat-unit {
+    font-size: 0.75rem;
+}
+
+:root .rack-view .rack-stats .rail-skeleton {
+    width: 3rem;
+    height: 1.1rem;
+}
+
+:root .rack-view .rack-stats .meter {
+    height: 0.35rem;
+}

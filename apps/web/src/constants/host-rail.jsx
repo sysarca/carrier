@@ -1,5 +1,6 @@
 import {useLocation} from "react-router";
 import {can} from "../scripts/access.js";
+import {mbToGb, toNumber} from "../scripts/host-scripts.js";
 
 // The narrow left column on every page: which page you're on, the host's IP
 // and whether it's online, and its stats. Pages don't have their own headers.
@@ -14,16 +15,7 @@ const PAGES = {
     '/help': {eyebrow: 'Guides', title: 'Help'},
 }
 
-// Values come from shell output as strings; anything non-numeric becomes null.
-function toNumber(value) {
-    if (value === null || value === undefined || value === '') return null
-    const n = Number(value)
-    return Number.isFinite(n) ? n : null
-}
-
-const mbToGb = (mb) => (mb / 1024).toFixed(1)
-
-function StatusBadge({serverStatus}) {
+export function StatusBadge({serverStatus}) {
     if (serverStatus === null) return <span className={'status-badge'}>Connecting…</span>
     return serverStatus.online
         ? <span className={'status-badge online'}>Online</span>
@@ -32,7 +24,7 @@ function StatusBadge({serverStatus}) {
 
 // One stat: label and value on a line, a meter under it. `neutral` meters
 // (e.g. containers running) never turn yellow/red.
-function Stat({label, value, unit, percent, loading, neutral, title}) {
+export function Stat({label, value, unit, percent, loading, neutral, title}) {
     const level = neutral ? '' : percent >= 90 ? 'danger' : percent >= 70 ? 'warn' : ''
     return (
         <div className={'rail-stat'} title={title}>
