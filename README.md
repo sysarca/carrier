@@ -28,6 +28,18 @@ curl -fsSL https://api.rackie.io/install-carrier.sh | bash
 
 Then open `http://<server>:4455` and enter the **setup code** the installer prints. That first account is an admin. Run the same line again any time to update; your accounts and data are kept.
 
+### 🐧 Supported Linux
+
+Carrier runs on 64-bit Linux (x86-64 or ARM64) with **systemd** and Docker.
+
+| | Distros |
+| --- | --- |
+| ✅ **One-line install** (installs Docker for you) | Ubuntu, Debian, Raspberry Pi OS (64-bit), Fedora, CentOS Stream, RHEL |
+| 🐳 **Install Docker first, then run the line** | Arch Linux, Manjaro, openSUSE, Rocky Linux, AlmaLinux, Linux Mint, Pop!_OS and other systemd distros |
+| ❌ **Not supported** | 32-bit systems (including 32-bit Raspberry Pi OS), distros without systemd (Alpine, Void, Gentoo with OpenRC), Windows and macOS |
+
+The installer sets up Docker through [Docker's install script](https://get.docker.com), which covers the first row. On any other distro, install Docker with its package manager, then run the install line; it skips the Docker step when Docker is already there.
+
 > 🗄️ **Want a rack that's ready to go?** [**Steadrig**](https://steadrig.com) sells pre-made server racks, built and ready for Carrier.
 
 ## ✨ What it does
