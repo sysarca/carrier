@@ -1,0 +1,32 @@
+# Build and run both halves of Carrier from the repo root:
+#   docker compose up -d --build
+# Then open http://<host>:4455 and enter the setup code from:
+#   docker compose logs backend
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: carrier-frontend
+    ports:
+      - "4455:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # Must be named "backend": nginx proxies /api/* to http://backend:4456.
+  # Not published; only reachable through the frontend.
+  backend:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    image: carrier-backend
+    pid: host
+    privileged: true
+    environment:
+      TRUST_PROXY: "1"
+      CARRIER_DATA_DIR: /opt/carrier/data
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/opt/carrier/data
+    restart: unless-stopped
