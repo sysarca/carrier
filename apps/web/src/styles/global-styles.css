@@ -3336,6 +3336,37 @@ button.active-tab {
     background: #fff;
 }
 
+/* Fullscreen: the viewer covers the screen, or the window in browsers that
+   only allow fullscreen for videos. */
+.modal > .modal-content.file-viewer.is-full {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 1rem;
+    border: 0;
+    border-radius: 0;
+}
+
+.file-viewer.is-full .file-viewer-body {
+    flex: 1;
+}
+
+.file-viewer.is-full :is(.file-viewer-text, .file-viewer-media, .file-viewer-pdf) {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+}
+
+/* Images keep their own size unless they're bigger than the screen. */
+.file-viewer.is-full .file-viewer-image {
+    max-height: 100%;
+    margin: auto;
+}
+
 .files-views {
     display: flex;
     gap: 0.15rem;

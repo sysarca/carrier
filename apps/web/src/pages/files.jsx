@@ -3,6 +3,7 @@ import {createPortal} from "react-dom";
 import {useSearchParams} from "react-router";
 import {deleteFiles, fetchFile, listFiles, readFile, saveBlob, transferFiles, uploadFile} from "../scripts/file-scripts.js";
 import {can} from "../scripts/access.js";
+import {enterFullscreen, fullscreenElement, leaveFullscreen} from "../scripts/fullscreen.js";
 import {lastSshUser, rememberSshUser} from "../scripts/saved-scripts.js";
 import {Check, ConfirmModal, PasswordInput} from "./user-admin.jsx";
 
@@ -152,6 +153,8 @@ function FileViewer({login: initialLogin, files, startPath, thumbs, onClose}) {
     const [loaded, setLoaded] = useState({}) // path -> {data} | {error}, kept while open
     const [progress, setProgress] = useState(null) // {path, received, total} while media loads
     const [download, setDownload] = useState(null) // {path, received, total} | {path, error}
+    const [full, setFull] = useState(false) // fills the screen, or the window where fullscreen isn't allowed
+    const viewer = useRef(null)
     const urls = useRef([])
 
     const current = files.find(f => f.path === path) || files[0]
@@ -189,16 +192,40 @@ function FileViewer({login: initialLogin, files, startPath, thumbs, onClose}) {
 
     useEffect(() => () => urls.current.forEach(url => URL.revokeObjectURL(url)), [])
 
+    function toggleFull() {
+        if (fullscreenElement() === viewer.current) leaveFullscreen() // the change event below updates `full`
+        else if (full) setFull(false)
+        else {
+            setFull(true)
+            enterFullscreen(viewer.current)
+        }
+    }
+
+    // Follows fullscreen being left another way (Esc, the browser's own controls).
+    useEffect(() => {
+        const onChange = () => setFull(!!viewer.current && fullscreenElement() === viewer.current)
+        document.addEventListener('fullscreenchange', onChange)
+        document.addEventListener('webkitfullscreenchange', onChange)
+        return () => {
+            document.removeEventListener('fullscreenchange', onChange)
+            document.removeEventListener('webkitfullscreenchange', onChange)
+        }
+    }, [])
+
     useEffect(() => {
         const onKey = (e) => {
-            if (e.key === 'Escape') onClose()
+            if (e.key === 'Escape') {
+                // Esc leaves fullscreen first, then closes the viewer.
+                if (!full) onClose()
+                else if (fullscreenElement() !== viewer.current) setFull(false)
+            }
             else if (e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input, textarea, video, audio')) return
             else if (e.key === 'ArrowLeft' && prev) { e.preventDefault(); setPath(prev.path) }
             else if (e.key === 'ArrowRight' && next) { e.preventDefault(); setPath(next.path) }
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [onClose, prev, next])
+    }, [onClose, prev, next, full])
 
     async function save() {
         const target = current.path
@@ -222,7 +249,7 @@ function FileViewer({login: initialLogin, files, startPath, thumbs, onClose}) {
 
     return createPortal(
         <div className={'modal'} onClick={onClose}>
-            <div className={'modal-content file-viewer flex-column gap-1'} onClick={(e) => e.stopPropagation()}>
+            <div ref={viewer} className={`modal-content file-viewer flex-column gap-1${full ? ' is-full' : ''}`} onClick={(e) => e.stopPropagation()}>
                 <div className={'flex space-between gap-half'} style={{alignItems: 'flex-start'}}>
                     <div style={{minWidth: 0}}>
                         <h3 className={'file-viewer-name'}>{entry.name}</h3>
@@ -243,6 +270,9 @@ function FileViewer({login: initialLogin, files, startPath, thumbs, onClose}) {
                             {downloading && download.path === current.path
                                 ? `Downloading… ${download.total ? Math.floor(download.received / download.total * 100) + '%' : formatSize(download.received)}`
                                 : 'Download'}
+                        </button>
+                        <button className={'btn-ghost button-small'} onClick={toggleFull}>
+                            {full ? 'Exit fullscreen' : 'Fullscreen'}
                         </button>
                         <button className={'btn-ghost button-small'} onClick={onClose}>✕</button>
                     </div>
